@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HEXA4G Ground Station</title>
+<!-- Load order is a contract: leaflet.css, style.css, then (end of body) leaflet.js, app.js -->
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ============ Header bar ============ -->
+  <header class="topbar card">
+    <h1 class="app-title">HEXA4G Ground Station</h1>
+    <div class="badge-row">
+      <!-- app.js sets textContent and toggles state classes on these badges.
+           Available dot-state classes (color never carried by text):
+             good | warn | serious | critical
+           aliases: connected | disconnected | armed | disarmed -->
+      <span id="link-badge" class="badge disconnected">DISCONNECTED</span>
+      <span id="mode-badge" class="badge">MODE --</span>
+      <span id="armed-badge" class="badge">DISARMED</span>
+    </div>
+  </header>
+
+  <!-- ============ Left column: HUD + flight stat tiles ============ -->
+  <section class="col col-left">
+    <div class="card hud-card">
+      <div class="card-title">Attitude</div>
+      <canvas id="hud" width="280" height="280"></canvas>
+    </div>
+
+    <div class="tile-grid">
+      <div class="tile card">
+        <div class="tile-label">Altitude</div>
+        <div class="tile-value"><span id="alt">--</span><span class="tile-unit">m</span></div>
+      </div>
+      <div class="tile card">
+        <div class="tile-label">Speed</div>
+        <div class="tile-value"><span id="speed">--</span><span class="tile-unit">m/s</span></div>
+      </div>
+      <div class="tile card">
+        <div class="tile-label">Climb</div>
+        <div class="tile-value"><span id="climb">--</span><span class="tile-unit">m/s</span></div>
+      </div>
+      <div class="tile card">
+        <div class="tile-label">Throttle</div>
+        <div class="tile-value"><span id="throttle">--</span><span class="tile-unit">%</span></div>
+      </div>
+      <div class="tile card tile-wide">
+        <div class="tile-label">Heading</div>
+        <div class="tile-value"><span id="heading-tile">--</span><span class="tile-unit">&deg;</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Center: map ============ -->
+  <section class="col col-center">
+    <div id="map" class="card map-card"></div>
+  </section>
+
+  <!-- ============ Right column: battery / GPS / link / position ============ -->
+  <section class="col col-right">
+    <div class="card">
+      <div class="card-title">Battery</div>
+      <div class="tile-row">
+        <div class="tile tile-flat">
+          <div class="tile-label">Voltage</div>
+          <div class="tile-value"><span id="bat-v">--</span><span class="tile-unit">V</span></div>
+        </div>
+        <div class="tile tile-flat">
+          <div class="tile-label">Current</div>
+          <div class="tile-value"><span id="bat-a">--</span><span class="tile-unit">A</span></div>
+        </div>
+        <div class="tile tile-flat">
+          <div class="tile-label">Remain</div>
+          <div class="tile-value"><span id="bat-pct">--</span><span class="tile-unit">%</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">GPS</div>
+      <div class="gps-grid">
+        <span class="gps-h"></span>
+        <span class="gps-h">Fix</span>
+        <span class="gps-h">Sats</span>
+        <span class="gps-h">HDOP</span>
+
+        <span class="gps-name">GPS 1</span>
+        <span id="gps1-fix" class="gps-val">--</span>
+        <span id="gps1-sats" class="gps-val">--</span>
+        <span id="gps1-hdop" class="gps-val">--</span>
+
+        <span class="gps-name">GPS 2</span>
+        <span id="gps2-fix" class="gps-val">--</span>
+        <span id="gps2-sats" class="gps-val">--</span>
+        <span id="gps2-hdop" class="gps-val">--</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Link</div>
+      <div class="kv-list">
+        <div class="kv"><span class="kv-label">Packet rate</span><span id="pkt-rate" class="kv-value">--</span></div>
+        <div class="kv"><span class="kv-label">Bytes down</span><span id="bytes-down" class="kv-value">--</span></div>
+        <div class="kv"><span class="kv-label">Bytes up</span><span id="bytes-up" class="kv-value">--</span></div>
+        <div class="kv"><span class="kv-label">MP clients</span><span id="mp-clients" class="kv-value">--</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Position</div>
+      <div class="kv-list">
+        <div class="kv"><span class="kv-label">Latitude</span><span id="lat" class="kv-plain">--</span></div>
+        <div class="kv"><span class="kv-label">Longitude</span><span id="lon" class="kv-plain">--</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Bottom strip: STATUSTEXT log ============ -->
+  <section class="card log-strip">
+    <div class="card-title">Messages</div>
+    <!-- app.js prepends rows (newest on top, cap 200). Suggested row markup, styled by style.css:
+         <div class="msg-row sev-critical|sev-warn|sev-info">
+           <span class="msg-ts">12:03:44</span>
+           <span class="msg-chip">CRIT|WARN|INFO</span>
+           <span class="msg-text">message text</span>
+         </div>
+         severity 0-3 = sev-critical, 4-5 = sev-warn, 6-7 = sev-info -->
+    <div id="msg-log"></div>
+  </section>
+
+</div>
+
+<script src="vendor/leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

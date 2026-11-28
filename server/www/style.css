@@ -1,0 +1,415 @@
+/* ==========================================================================
+   HEXA4G Ground Station -- dark GCS theme
+   Design tokens are the contract; everything draws from them by role.
+   Text never wears a series/status color: colored dots/borders/chips carry
+   state, text stays in ink tokens.
+   ========================================================================== */
+
+:root {
+  /* surfaces + ink */
+  --page:     #0d0d0d;
+  --surface:  #1a1a19;
+  --ink:      #ffffff;
+  --ink-2:    #c3c2b7;
+  --muted:    #898781;
+  --grid:     #2c2c2a;
+  --border:   rgba(255, 255, 255, 0.10);
+
+  /* series (data accents -- trail, HUD accents) */
+  --series-1: #3987e5;
+
+  /* status -- reserved for state only, always paired with a text label */
+  --good:     #0ca30c;
+  --warn:     #fab219;
+  --serious:  #ec835a;
+  --critical: #d03b3b;
+
+  /* layout rhythm */
+  --radius: 12px;
+  --pad:    16px;
+  --gap:    12px;
+}
+
+/* ---------- reset / base ---------- */
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { height: 100%; }
+
+body {
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+
+/* subtle dark scrollbars */
+* { scrollbar-width: thin; scrollbar-color: var(--grid) transparent; }
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-thumb { background: var(--grid); border-radius: 4px; }
+*::-webkit-scrollbar-track { background: transparent; }
+
+/* ---------- app grid ---------- */
+
+.app {
+  display: grid;
+  height: 100vh;
+  padding: var(--gap);
+  gap: var(--gap);
+  grid-template-columns: 300px minmax(0, 1fr) 300px;
+  grid-template-rows: auto minmax(300px, 1fr) 200px;
+  grid-template-areas:
+    "header header header"
+    "left   map    right"
+    "log    log    log";
+}
+
+.topbar     { grid-area: header; }
+.col-left   { grid-area: left; }
+.col-center { grid-area: map; display: flex; min-height: 300px; }
+.col-right  { grid-area: right; }
+.log-strip  { grid-area: log; }
+
+.col-left,
+.col-right {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  overflow-y: auto;
+  min-height: 0;
+}
+
+/* ---------- cards ---------- */
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);   /* hairline */
+  border-radius: var(--radius);
+  padding: var(--pad);
+}
+
+.card-title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  margin-bottom: 10px;
+}
+
+/* ---------- header bar ---------- */
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--gap);
+  padding: 10px var(--pad);
+}
+
+.app-title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+}
+
+.badge-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Badge: colored dot carries state, text stays in ink. */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 12px 4px 9px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.badge::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--muted);          /* unknown / no data */
+  flex: none;
+}
+
+/* state classes app.js may toggle (dot color only, never text color) */
+.badge.good::before,
+.badge.connected::before,
+.badge.disarmed::before  { background: var(--good); }
+
+.badge.warn::before,
+.badge.warning::before   { background: var(--warn); }
+
+.badge.serious::before   { background: var(--serious); }
+
+.badge.critical::before,
+.badge.disconnected::before,
+.badge.armed::before     { background: var(--critical); }
+
+/* ---------- HUD ---------- */
+
+.hud-card { flex: none; }
+
+#hud {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  height: auto;
+  border-radius: 8px;
+  background: var(--grid);           /* placeholder until app.js paints it */
+}
+
+/* ---------- stat tiles ----------
+   Anatomy: small-caps label (ink-2) / large value (ink, proportional
+   figures -- NOT tabular at display size) / unit (ink-2). */
+
+.tile-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap);
+}
+
+.tile-wide { grid-column: 1 / -1; }
+
+.tile { padding: 12px 14px; }
+
+.tile-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  margin-bottom: 4px;
+}
+
+.tile-value {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 26px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.1;
+}
+
+.tile-unit {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink-2);
+}
+
+/* tiles that sit inside a card (battery group): no own card chrome */
+.tile-flat {
+  background: none;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+}
+
+.tile-row {
+  display: flex;
+  gap: var(--gap);
+  justify-content: space-between;
+}
+
+.tile-row .tile-value { font-size: 22px; }
+
+/* ---------- map ---------- */
+
+.map-card {
+  flex: 1;
+  min-height: 300px;                 /* never below 300px, any breakpoint */
+  padding: 0;                        /* tiles fill the card */
+  overflow: hidden;                  /* clip tiles to the radius */
+}
+
+#map {
+  width: 100%;
+  height: 100%;
+  min-height: 300px;
+}
+
+/* Leaflet on the dark theme: dim light OSM tiles a touch, dark chrome. */
+.leaflet-container { background: var(--page); font: inherit; }
+.leaflet-tile { filter: brightness(0.82) saturate(0.88); }
+.leaflet-control-attribution {
+  background: rgba(13, 13, 13, 0.75) !important;
+  color: var(--muted) !important;
+  font-size: 10px;
+}
+.leaflet-control-attribution a { color: var(--ink-2) !important; }
+.leaflet-bar a,
+.leaflet-bar button {
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+  border-bottom: 1px solid var(--border) !important;
+}
+.leaflet-bar a:hover,
+.leaflet-bar button:hover { background: var(--grid) !important; }
+
+/* ---------- GPS panel ---------- */
+
+.gps-grid {
+  display: grid;
+  grid-template-columns: auto 1fr 1fr 1fr;
+  gap: 6px 10px;
+  align-items: baseline;
+}
+
+.gps-h {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.gps-name {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.gps-val { font-size: 14px; font-weight: 600; color: var(--ink); }
+
+/* ---------- key/value lists (link stats, position) ---------- */
+
+.kv-list { display: flex; flex-direction: column; gap: 6px; }
+
+.kv {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.kv-label { font-size: 12px; color: var(--ink-2); }
+
+/* link stats: columns of changing numbers -> tabular figures (contract:
+   tabular-nums ONLY here and on msg-log timestamps) */
+.kv-value {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* position values: proportional figures, per contract */
+.kv-plain { font-size: 14px; font-weight: 600; color: var(--ink); }
+
+/* ---------- message log ---------- */
+
+.log-strip {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+#msg-log {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;                  /* fixed-height scroll region */
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* severity = left border + small chip; text itself stays ink-2 */
+#msg-log > * {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 4px 10px;
+  border-left: 3px solid var(--grid);
+  border-radius: 0 4px 4px 0;
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.sev-critical, .sev-crit { border-left-color: var(--critical) !important; }
+.sev-warn, .sev-warning  { border-left-color: var(--warn) !important; }
+.sev-info, .sev-muted    { border-left-color: var(--muted) !important; }
+
+.msg-ts {
+  flex: none;
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;  /* contract: timestamps align */
+}
+
+.msg-chip {
+  flex: none;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-2);               /* chip text never in status color */
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1px 6px;
+}
+
+.sev-critical .msg-chip, .sev-crit .msg-chip { border-color: var(--critical); }
+.sev-warn .msg-chip, .sev-warning .msg-chip  { border-color: var(--warn); }
+
+.msg-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- responsive ---------- */
+
+@media (max-width: 1200px) {
+  .app { grid-template-columns: 260px minmax(0, 1fr) 260px; }
+}
+
+/* single column: page scrolls naturally; map and log keep fixed heights */
+@media (max-width: 900px) {
+  .app {
+    height: auto;
+    min-height: 100vh;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    grid-template-areas:
+      "header"
+      "map"
+      "left"
+      "right"
+      "log";
+  }
+
+  .col-left,
+  .col-right { overflow-y: visible; }
+
+  .col-center { height: 45vh; min-height: 300px; }
+
+  .log-strip { height: 240px; }      /* still a fixed-height scroll */
+}
+
+@media (max-width: 480px) {
+  .tile-grid { grid-template-columns: 1fr; }
+  .tile-wide { grid-column: auto; }
+  .tile-row { flex-wrap: wrap; }
+  .topbar { justify-content: center; }
+}
